@@ -1,11 +1,13 @@
 {
-  "name": "max-teach-card",
+  "name": "educator-website",
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "check": "node tools/check.cjs",
+    "preview": "node tools/serve.cjs",
     "minify": "npm run minify:css && npm run minify:js",
     "minify:css": "cleancss -o styles/style.min.css styles/style.css && cleancss -o styles/slider.min.css styles/slider.css",
-    "minify:js": "terser scripts/script.js -c -m -o scripts/script.min.js"
+    "minify:js": "terser scripts/script.js -c -m -o scripts/script.min.js && terser scripts/accordions.js -c -m -o scripts/accordions.min.js && terser scripts/awards.js -c -m -o scripts/awards.min.js"
   },
   "devDependencies": {
     "clean-css-cli": "^5.6.3",

@@ -1,3 +1,10 @@
+document.documentElement.classList.remove('no-js');
+
+// Без скрипта ссылки ведут прямо на PDF; со скриптом — на страницу материала.
+document.querySelectorAll('a[data-material-id]').forEach((link) => {
+    link.href = 'documents/view.html?id=' + encodeURIComponent(link.dataset.materialId);
+});
+
 const siteHeader = document.querySelector(".site-header");
 if (siteHeader) {
     const updateHeaderHeight = () => {
@@ -19,7 +26,7 @@ function scrollToHashTarget(el) {
 }
 
 (function initThemeSwitcher() {
-    const THEME_KEY = 'maxteachcard-theme';
+    const THEME_KEY = 'educator-theme';
     const themes = {
         'ink-violet-light': { color: '#f9f2fe' },
         'ink-violet-dark': { color: '#190d23' }
@@ -51,7 +58,8 @@ function scrollToHashTarget(el) {
     });
 
     try {
-        const savedTheme = window.localStorage.getItem(THEME_KEY);
+        // Сохраняем выбранную ранее тему после смены имени проекта.
+        const savedTheme = window.localStorage.getItem(THEME_KEY) || window.localStorage.getItem('maxteachcard-theme');
         setTheme(savedTheme === 'ink-violet-dark' ? 'ink-violet-dark' : 'ink-violet-light');
     } catch (_) {
         setTheme('ink-violet-light');
@@ -61,10 +69,12 @@ function scrollToHashTarget(el) {
 // Мобильное меню
 const menuToggle = document.querySelector('.site-header__toggle');
 const navLinks = document.querySelector('.site-header__list');
+const mobileMenuQuery = window.matchMedia('(max-width: 1600px)');
 
 function setMenuOpen(isOpen) {
     if (!navLinks) return;
     navLinks.classList.toggle('site-header__list--open', isOpen);
+    navLinks.inert = mobileMenuQuery.matches && !isOpen;
     if (menuToggle) {
         menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         menuToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
@@ -76,7 +86,32 @@ if (menuToggle && navLinks) {
         e.stopPropagation();
         const willOpen = !navLinks.classList.contains('site-header__list--open');
         setMenuOpen(willOpen);
+        if (willOpen) {
+            const firstLink = navLinks.querySelector('a[href]');
+            // visibility участвует в переходе: фокусируем после его применения.
+            const focusFirstLink = () => {
+                if (firstLink && navLinks.classList.contains('site-header__list--open') && document.activeElement === menuToggle) {
+                    firstLink.focus({ preventScroll: true });
+                }
+            };
+            navLinks.addEventListener('transitionend', focusFirstLink, { once: true });
+            window.requestAnimationFrame(focusFirstLink);
+        }
     });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !navLinks.classList.contains('site-header__list--open')) return;
+        e.preventDefault();
+        setMenuOpen(false);
+        menuToggle.focus({ preventScroll: true });
+    });
+    const syncMenuMode = () => {
+        const focusWasInside = navLinks.contains(document.activeElement);
+        setMenuOpen(false);
+        if (mobileMenuQuery.matches && focusWasInside) menuToggle.focus({ preventScroll: true });
+    };
+    if (mobileMenuQuery.addEventListener) mobileMenuQuery.addEventListener('change', syncMenuMode);
+    else mobileMenuQuery.addListener(syncMenuMode);
+    syncMenuMode();
 }
 
 // Закрытие бургер-меню по клику на пустое место (только на мобильных)
@@ -87,89 +122,42 @@ document.addEventListener('click', function(e) {
     setMenuOpen(false);
 });
 
-// Плавная прокрутка и подменю — один обработчик в capture-фазе
+// Якорная навигация сохраняет адрес раздела и стандартные действия со ссылками.
 document.addEventListener('click', function(e) {
     const anchor = e.target.closest('a[href^="#"]');
-    if (!anchor) return;
+    if (!anchor || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const href = anchor.getAttribute('href');
-    if (href === '#') return;
-    const isMobile = window.matchMedia('(max-width: 1600px)').matches;
-    if (anchor.getAttribute('aria-haspopup') === 'true' && isMobile) {
-        e.preventDefault();
-        e.stopPropagation();
-        const dropdown = anchor.closest('.site-header__dropdown');
-        if (dropdown) {
-            const wasOpen = dropdown.classList.toggle('site-header__dropdown--open');
-            anchor.setAttribute('aria-expanded', wasOpen ? 'true' : 'false');
-            document.querySelectorAll('.site-header__dropdown').forEach(other => {
-                if (other !== dropdown) {
-                    other.classList.remove('site-header__dropdown--open');
-                    const t = other.querySelector(':scope > a');
-                    if (t) t.setAttribute('aria-expanded', 'false');
-                }
-            });
-        }
-        return;
-    }
-    e.preventDefault();
-    const target = document.querySelector(href);
+    if (!href || href === '#') return;
+    const target = document.getElementById(decodeURIComponent(href.slice(1)));
     if (!target) return;
+    e.preventDefault();
     if (navLinks && navLinks.classList.contains('site-header__list--open')) setMenuOpen(false);
-    document.querySelectorAll('.site-header__dropdown').forEach(d => d.classList.remove('site-header__dropdown--open'));
-    document.querySelectorAll('.site-header__dropdown > a').forEach(a => a.setAttribute('aria-expanded', 'false'));
+    if (window.location.hash !== href) window.history.pushState(null, '', href);
     scrollToHashTarget(target);
-    if (anchor.classList.contains('skip-link')) {
+    if (anchor.classList.contains('skip-link') || anchor.closest('.site-header__list') || anchor.id === 'backToTop') {
+        if (!target.hasAttribute('tabindex')) {
+            target.setAttribute('tabindex', '-1');
+            target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+        }
         target.focus({ preventScroll: true });
     }
-}, true);
-
-// Анимация при скролле
-const animateOnScroll = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const elements = document.querySelectorAll('.section__title, .about__profile, .services__card, .events__card, .schedule__layout, .documents__card, .stats__item, .reviews__card, .faq__item');
-
-    elements.forEach(element => {
-        const elementPosition = element.getBoundingClientRect().top;
-        const screenPosition = window.innerHeight * 1.05;
-
-        if (elementPosition < screenPosition) {
-            element.style.animation = `fadeIn 1s forwards`;
-        }
-    });
-};
-
-window.addEventListener('scroll', animateOnScroll);
-window.addEventListener('load', animateOnScroll);
-
-// FAQ аккордеон
-document.addEventListener('DOMContentLoaded', function() {
-    const faqItems = document.querySelectorAll('.faq__item');
-
-    faqItems.forEach(item => {
-        const question = item.querySelector('.faq__question');
-        if (!question) return;
-
-        question.addEventListener('click', () => {
-            const isActive = item.classList.contains('faq__item--open');
-
-            faqItems.forEach(otherItem => {
-                if (otherItem !== item) {
-                    otherItem.classList.remove('faq__item--open');
-                    const q = otherItem.querySelector('.faq__question');
-                    if (q) q.setAttribute('aria-expanded', 'false');
-                }
-            });
-
-            if (isActive) {
-                item.classList.remove('faq__item--open');
-                question.setAttribute('aria-expanded', 'false');
-            } else {
-                item.classList.add('faq__item--open');
-                question.setAttribute('aria-expanded', 'true');
-            }
-        });
-    });
 });
+
+// Однократное мягкое появление секций без обхода элементов на каждом scroll.
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-revealed');
+            revealObserver.unobserve(entry.target);
+        });
+    }, { rootMargin: '0px 0px 5% 0px' });
+    document.querySelectorAll('.section__title, .about__profile, .schedule__layout').forEach((element) => {
+        revealObserver.observe(element);
+    });
+}
+
+// Аккордеоны используют нативные details/summary и работают без JavaScript.
 
 // Функции для слайдера
 function sliderDotsFor(sliderId) {
@@ -180,12 +168,30 @@ function syncGalleryStatus(sliderId, index, total) {
     if (sliderId !== 'galleryTrack') return;
     const status = document.getElementById('galleryStatus');
     if (status) status.textContent = (index + 1) + ' из ' + total;
+    const track = document.getElementById(sliderId);
+    const slides = track ? track.querySelectorAll('.slider__slide') : [];
+    slides.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== index)));
+    const opener = document.getElementById('galleryOpen');
+    const image = slides[index] && slides[index].querySelector('img');
+    const container = track && track.closest('.slider__container');
+    const imageWidth = image && Number(image.getAttribute('width'));
+    const imageHeight = image && Number(image.getAttribute('height'));
+    if (container && imageWidth > 0 && imageHeight > 0) {
+        container.style.setProperty('--gallery-image-ratio', imageWidth / imageHeight);
+    }
+    if (opener) opener.setAttribute('aria-label', 'Открыть фотографию ' + (index + 1) + ' из ' + total + (image ? ': ' + image.alt : ''));
+    sliderDotsFor(sliderId).forEach((dot, i) => {
+        dot.tabIndex = i === index ? 0 : -1;
+        if (i === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+    });
 }
 
 function changeSlide(sliderId, direction) {
     const slider = document.getElementById(sliderId);
     if (!slider) return;
     const slides = slider.querySelectorAll('.slider__slide');
+    if (!slides.length) return;
     const dots = sliderDotsFor(sliderId);
     const currentIndex = parseInt(slider.dataset.currentIndex || 0, 10);
 
@@ -241,20 +247,6 @@ document.addEventListener('DOMContentLoaded', function() {
         syncGalleryStatus('galleryTrack', 0, slides.length);
     }
 
-    const sliders = document.querySelectorAll('.slider__track');
-    const sliderDots = document.querySelectorAll('.slider__dot');
-
-    sliders.forEach(slider => {
-        slider.dataset.currentIndex = 0;
-    });
-    sliderDots.forEach((dot) => {
-        if (dot.closest('.gallery')) return;
-        dot.removeAttribute('role');
-        dot.removeAttribute('tabindex');
-        dot.removeAttribute('aria-label');
-        dot.setAttribute('aria-hidden', 'true');
-    });
-
     document.addEventListener('click', function(e) {
         const arrowBtn = e.target.closest('.slider__arrow');
         if (arrowBtn) {
@@ -265,16 +257,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const dotEl = e.target.closest('.slider__dot');
         if (dotEl) {
-            const sliderId = dotEl.dataset.slider;
-            const index = parseInt(dotEl.dataset.index, 10);
-            goToSlide(sliderId, index);
-        }
-    });
-    document.addEventListener('keydown', function(e) {
-        const dotEl = e.target.closest('.slider__dot');
-        if (!dotEl) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
             const sliderId = dotEl.dataset.slider;
             const index = parseInt(dotEl.dataset.index, 10);
             goToSlide(sliderId, index);
@@ -313,7 +295,8 @@ document.addEventListener('DOMContentLoaded', function() {
         let lightboxCurrentIndex = 0;
         let lightboxSlideData = [];
 
-        const lightboxContent = lightbox.querySelector('.lightbox__content');
+        const lightboxSlider = lightbox.querySelector('.lightbox__slider');
+        const lightboxCounter = lightbox.querySelector('.lightbox__counter');
         const dismissThreshold = 100;
         const axisLockThreshold = 10;
         const touchLightboxMq = window.matchMedia('(max-width: 1024px)');
@@ -321,8 +304,47 @@ document.addEventListener('DOMContentLoaded', function() {
         let lightboxTouchStartY = 0;
         let lightboxTouchStartTime = 0;
         let lightboxTouchAxis = null;
+        let lightboxTouchScrollsCaption = false;
         let lightboxSuppressClick = false;
         let lightboxScrollY = 0;
+        let dismissCloseTimer = null;
+        let dismissResetTimer = null;
+        let suppressClickTimer = null;
+        const backgroundState = new Map();
+
+        function setBackgroundInert(isInert) {
+            if (isInert) {
+                Array.from(document.body.children).forEach((element) => {
+                    if (element === lightbox || /^(SCRIPT|STYLE|LINK)$/.test(element.tagName)) return;
+                    backgroundState.set(element, { inert: element.inert, ariaHidden: element.getAttribute('aria-hidden') });
+                    element.inert = true;
+                    element.setAttribute('aria-hidden', 'true');
+                });
+            } else {
+                backgroundState.forEach((state, element) => {
+                    element.inert = state.inert;
+                    if (state.ariaHidden === null) element.removeAttribute('aria-hidden');
+                    else element.setAttribute('aria-hidden', state.ariaHidden);
+                });
+                backgroundState.clear();
+            }
+        }
+
+        function lightboxFocusableElements() {
+            return Array.from(lightbox.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+                .filter((element) => !element.closest('[hidden]') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden');
+        }
+
+        function loadLightboxImages() {
+            const count = lightboxSlideData.length;
+            if (!count) return;
+            const indexes = new Set([lightboxCurrentIndex, (lightboxCurrentIndex + 1) % count, (lightboxCurrentIndex - 1 + count) % count]);
+            Array.from(lightboxSlides.children).forEach((slide, index) => {
+                slide.setAttribute('aria-hidden', String(index !== lightboxCurrentIndex));
+                const image = slide.querySelector('img');
+                if (indexes.has(index) && image && !image.hasAttribute('src')) image.src = image.dataset.src;
+            });
+        }
 
         function lockPageScroll() {
             lightboxScrollY = window.scrollY;
@@ -338,6 +360,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function unlockPageScroll() {
+            // Восстановление позиции не должно запускать глобальную плавную прокрутку.
+            const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+            document.documentElement.style.scrollBehavior = 'auto';
             document.documentElement.classList.remove('is-lightbox-open');
             document.body.classList.remove('is-lightbox-open');
             document.documentElement.style.overflow = '';
@@ -347,7 +372,8 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.style.left = '';
             document.body.style.right = '';
             document.body.style.width = '';
-            window.scrollTo(0, lightboxScrollY);
+            window.scrollTo({ top: lightboxScrollY, left: 0, behavior: 'instant' });
+            document.documentElement.style.scrollBehavior = previousScrollBehavior;
         }
 
         function isTouchLightboxViewport() {
@@ -355,7 +381,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function lightboxDismissTargets() {
-            return [lightboxContent, lightboxCaption, lightboxDots].filter(Boolean);
+            return [lightboxSlider, lightboxCaption, lightboxCounter, lightboxPrev, lightboxNext, lightboxDots].filter(Boolean);
         }
 
         function resetLightboxDismissStyles() {
@@ -385,7 +411,8 @@ document.addEventListener('DOMContentLoaded', function() {
             lightboxDismissTargets().forEach(el => {
                 el.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
             });
-            window.setTimeout(resetLightboxDismissStyles, 260);
+            clearTimeout(dismissResetTimer);
+            dismissResetTimer = window.setTimeout(resetLightboxDismissStyles, 260);
         }
 
         function animateLightboxDismissClose(dy) {
@@ -399,7 +426,8 @@ document.addEventListener('DOMContentLoaded', function() {
             lightboxDismissTargets().forEach(el => {
                 el.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
             });
-            window.setTimeout(() => {
+            clearTimeout(dismissCloseTimer);
+            dismissCloseTimer = window.setTimeout(() => {
                 closeLightbox();
                 resetLightboxDismissStyles();
             }, 230);
@@ -408,16 +436,39 @@ document.addEventListener('DOMContentLoaded', function() {
         let lightboxReturnFocus = null;
 
         function showLightbox(data, currentIndex) {
+            if (!data.length) return;
+            clearTimeout(dismissCloseTimer);
+            clearTimeout(dismissResetTimer);
+            clearTimeout(suppressClickTimer);
+            lightboxSuppressClick = false;
             lightboxSlideData = data;
-            lightboxSlides.innerHTML = lightboxSlideData.map(d =>
-                `<div class="lightbox__slide"><img src="${d.src}" alt="${d.alt || ''}"></div>`
-            ).join('');
+            lightboxSlides.replaceChildren(...lightboxSlideData.map((data) => {
+                const slide = document.createElement('div');
+                slide.className = 'lightbox__slide';
+                const image = document.createElement('img');
+                image.dataset.src = data.src;
+                image.alt = data.alt || data.title || '';
+                image.decoding = 'async';
+                if (data.width > 0 && data.height > 0) {
+                    image.style.setProperty('--lightbox-image-ratio', data.width / data.height);
+                    image.style.setProperty('--lightbox-image-limit', (data.width * 2) + 'px');
+                }
+                image.addEventListener('load', () => {
+                    if (image.naturalWidth && image.naturalHeight) {
+                        image.style.setProperty('--lightbox-image-ratio', image.naturalWidth / image.naturalHeight);
+                        image.style.setProperty('--lightbox-image-limit', (image.naturalWidth * 2) + 'px');
+                    }
+                }, { once: true });
+                slide.appendChild(image);
+                return slide;
+            }));
             const lbN = lightboxSlideData.length;
             const start = Math.max(0, Math.min(currentIndex, lbN - 1));
             lightboxDots.innerHTML = lightboxSlideData.map((_, i) =>
-                `<button type="button" class="lightbox__dot${i === start ? ' lightbox__dot--active' : ''}" data-index="${i}" aria-label="Слайд ${i + 1} из ${lbN}"></button>`
+                `<button type="button" class="lightbox__dot${i === start ? ' lightbox__dot--active' : ''}" data-index="${i}"${i === start ? ' aria-current="true"' : ''} aria-label="Слайд ${i + 1} из ${lbN}"></button>`
             ).join('');
             lightboxCurrentIndex = start;
+            loadLightboxImages();
             lightboxSlides.style.transform = `translateX(-${start * 100}%)`;
             updateLightboxCaption();
             const singleSlide = lightboxSlideData.length <= 1;
@@ -434,7 +485,8 @@ document.addEventListener('DOMContentLoaded', function() {
             lightbox.setAttribute('data-open', 'true');
             lockPageScroll();
             resetLightboxDismissStyles();
-            if (lightboxClose) lightboxClose.focus();
+            if (lightboxClose) lightboxClose.focus({ preventScroll: true });
+            setBackgroundInert(true);
         }
 
         function openLightbox(sliderEl) {
@@ -442,36 +494,50 @@ document.addEventListener('DOMContentLoaded', function() {
             const currentIndex = parseInt(sliderEl.dataset.currentIndex || 0, 10);
             const data = Array.from(slides).map(slide => {
                 const img = slide.querySelector('img');
-                const overlay = slide.querySelector('.events__overlay');
-                const h3 = overlay ? overlay.querySelector('h3') : null;
-                const p = overlay ? overlay.querySelector('p') : null;
                 return {
                     src: img ? img.getAttribute('src') || img.src : '',
                     alt: img ? img.alt : '',
-                    title: slide.getAttribute('data-title') || (h3 ? h3.textContent : ''),
-                    desc: slide.getAttribute('data-desc') || (p ? p.textContent : '')
+                    width: img ? Number(img.getAttribute('width')) : 0,
+                    height: img ? Number(img.getAttribute('height')) : 0,
+                    title: slide.getAttribute('data-title') || '',
+                    desc: slide.getAttribute('data-desc') || ''
                 };
             });
-            lightboxReturnFocus = document.activeElement;
+            lightboxReturnFocus = sliderEl.id === 'galleryTrack' ? document.getElementById('galleryOpen') : document.activeElement;
             showLightbox(data, currentIndex);
         }
 
         function updateLightboxCaption() {
             const d = lightboxSlideData[lightboxCurrentIndex];
             if (!d) return;
-            lightboxCaption.innerHTML = (d.title ? `<h3>${d.title}</h3>` : '') + (d.desc ? `<p>${d.desc}</p>` : '');
+            lightboxCaption.replaceChildren();
+            if (d.title) {
+                const title = document.createElement('h3');
+                title.textContent = d.title;
+                lightboxCaption.appendChild(title);
+            }
+            if (d.desc) {
+                const description = document.createElement('p');
+                description.textContent = d.desc;
+                lightboxCaption.appendChild(description);
+            }
         }
 
         function closeLightbox() {
+            if (lightbox.getAttribute('data-open') !== 'true') return;
+            clearTimeout(dismissCloseTimer);
+            clearTimeout(dismissResetTimer);
+            clearTimeout(suppressClickTimer);
             lightbox.setAttribute('data-open', 'false');
             lightbox.setAttribute('hidden', '');
             lightbox.classList.remove('lightbox--single');
             unlockPageScroll();
             resetLightboxDismissStyles();
-            if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === 'function') {
-                lightboxReturnFocus.focus();
+            setBackgroundInert(false);
+            if (lightboxReturnFocus && lightboxReturnFocus.isConnected) {
+                lightboxReturnFocus.focus({ preventScroll: true });
             }
-            window.setTimeout(() => {
+            suppressClickTimer = window.setTimeout(() => {
                 lightboxSuppressClick = false;
             }, 320);
         }
@@ -480,9 +546,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const n = lightboxSlideData.length;
             if (n === 0) return;
             lightboxCurrentIndex = ((index % n) + n) % n;
+            loadLightboxImages();
             lightboxSlides.style.transform = `translateX(-${lightboxCurrentIndex * 100}%)`;
             lightboxDots.querySelectorAll('.lightbox__dot').forEach((dot, i) => {
                 dot.classList.toggle('lightbox__dot--active', i === lightboxCurrentIndex);
+                if (i === lightboxCurrentIndex) dot.setAttribute('aria-current', 'true');
+                else dot.removeAttribute('aria-current');
             });
             updateLightboxCaption();
             const lightboxCounter = lightbox.querySelector('.lightbox__counter');
@@ -512,13 +581,13 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
-        document.querySelectorAll('.events .slider__container, .gallery .slider__container').forEach(container => {
+        document.querySelectorAll('.gallery .slider__container').forEach(container => {
             const sliderEl = container.querySelector('.slider__track');
             if (!sliderEl) return;
             container.addEventListener('click', function(e) {
                 if (container.dataset.swiped === '1') return;
                 if (e.target.closest('.slider__arrow') || e.target.closest('.slider__dot')) return;
-                if (e.target.closest('.slider__slide')) {
+                if (e.target.closest('.slider__slide') || e.target.closest('#galleryOpen')) {
                     e.preventDefault();
                     openLightbox(sliderEl);
                 }
@@ -535,10 +604,39 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         document.addEventListener('keydown', function(e) {
             if (lightbox.getAttribute('data-open') !== 'true') return;
-            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'Tab') {
+                const elements = lightboxFocusableElements();
+                const first = elements[0];
+                const last = elements[elements.length - 1];
+                if (!first) {
+                    e.preventDefault();
+                    return;
+                }
+                if (e.shiftKey && (document.activeElement === first || !lightbox.contains(document.activeElement))) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && (document.activeElement === last || !lightbox.contains(document.activeElement))) {
+                    e.preventDefault();
+                    first.focus();
+                }
+                return;
+            }
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                closeLightbox();
+                return;
+            }
             if (lightboxSlideData.length <= 1) return;
-            if (e.key === 'ArrowLeft') lightboxGoTo(lightboxCurrentIndex - 1);
-            if (e.key === 'ArrowRight') lightboxGoTo(lightboxCurrentIndex + 1);
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                lightboxGoTo(lightboxCurrentIndex + (e.key === 'ArrowRight' ? 1 : -1));
+            }
+        });
+        document.addEventListener('focusin', (e) => {
+            if (lightbox.getAttribute('data-open') === 'true' && !lightbox.contains(e.target) && lightboxClose) {
+                lightboxClose.focus({ preventScroll: true });
+            }
         });
         lightboxDots.addEventListener('click', function(e) {
             const dot = e.target.closest('.lightbox__dot');
@@ -551,6 +649,8 @@ document.addEventListener('DOMContentLoaded', function() {
             lightboxTouchStartY = e.touches[0].clientY;
             lightboxTouchStartTime = Date.now();
             lightboxTouchAxis = null;
+            lightboxTouchScrollsCaption = Boolean(e.target.closest('.lightbox__caption') && lightboxCaption.scrollHeight > lightboxCaption.clientHeight + 1);
+            if (lightboxTouchScrollsCaption) return;
             if (isTouchLightboxViewport()) {
                 lightbox.classList.add('lightbox--dragging');
             }
@@ -559,10 +659,7 @@ document.addEventListener('DOMContentLoaded', function() {
         lightbox.addEventListener('touchmove', function(e) {
             if (lightbox.getAttribute('data-open') !== 'true' || !e.touches[0]) return;
 
-            const caption = e.target.closest('.lightbox__caption');
-            if (caption && caption.scrollHeight > caption.clientHeight + 1) {
-                return;
-            }
+            if (lightboxTouchScrollsCaption) return;
 
             e.preventDefault();
 
@@ -583,6 +680,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         lightbox.addEventListener('touchend', function(e) {
             if (lightbox.getAttribute('data-open') !== 'true' || !e.changedTouches[0]) return;
+            if (lightboxTouchScrollsCaption) {
+                lightboxTouchScrollsCaption = false;
+                return;
+            }
             const touch = e.changedTouches[0];
             const dx = touch.clientX - lightboxTouchStartX;
             const dy = touch.clientY - lightboxTouchStartY;
@@ -632,139 +733,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, { passive: true });
     }
 
-    const subjectItems = document.querySelectorAll('.services__subject');
-    const subjectDetail = document.getElementById('subjectDetail');
-    const subjectDetailTitle = subjectDetail && subjectDetail.querySelector('.services__detail-title');
-    const subjectDetailText = subjectDetail && subjectDetail.querySelector('.services__detail-text');
-    const subjectDetailClose = subjectDetail && subjectDetail.querySelector('.services__detail-close');
-
-    if (subjectItems.length && subjectDetail && subjectDetailTitle && subjectDetailText) {
-        let subjectDetailHideTimer = null;
-        let subjectDetailSwitchTimer = null;
-        const subjectSwitchDelay = 180;
-
-        function setSubjectContent(title, text) {
-            if (title) subjectDetailTitle.textContent = title;
-            if (text) subjectDetailText.textContent = text;
-        }
-
-        function showSubjectDetail() {
-            clearTimeout(subjectDetailHideTimer);
-            subjectDetail.style.display = 'block';
-            subjectDetail.offsetHeight;
-            subjectDetail.setAttribute('aria-hidden', 'false');
-            subjectDetail.classList.add('services__detail--visible');
-            const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            subjectDetail.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'nearest' });
-        }
-        function hideSubjectDetail() {
-            clearTimeout(subjectDetailSwitchTimer);
-            subjectDetail.classList.remove('services__detail--switching');
-            subjectDetail.classList.remove('services__detail--visible');
-            subjectDetailHideTimer = setTimeout(function() {
-                subjectDetail.style.display = 'none';
-                subjectDetail.setAttribute('aria-hidden', 'true');
-            }, 350);
-        }
-        function activateSubjectItem(el) {
-            const title = el.getAttribute('data-subject');
-            const text = el.getAttribute('data-text');
-            const isAlreadyOpen = subjectDetail.style.display === 'block' && subjectDetailTitle.textContent === title;
-            const isOpen = subjectDetail.style.display === 'block' && subjectDetail.classList.contains('services__detail--visible');
-            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (isAlreadyOpen) {
-                hideSubjectDetail();
-                return;
-            }
-            clearTimeout(subjectDetailSwitchTimer);
-            if (isOpen && !reduceMotion) {
-                subjectDetail.classList.add('services__detail--switching');
-                subjectDetailSwitchTimer = setTimeout(function() {
-                    setSubjectContent(title, text);
-                    subjectDetail.classList.remove('services__detail--switching');
-                }, subjectSwitchDelay);
-                return;
-            }
-            subjectDetail.classList.remove('services__detail--switching');
-            setSubjectContent(title, text);
-            showSubjectDetail();
-        }
-
-        subjectItems.forEach(item => {
-            item.addEventListener('click', function() {
-                activateSubjectItem(this);
-            });
-            item.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    activateSubjectItem(this);
-                }
-            });
-        });
-        if (subjectDetailClose) {
-            subjectDetailClose.addEventListener('click', hideSubjectDetail);
-        }
-    }
-
-    const toggleEventsBtn = document.getElementById('toggleEvents');
-    const eventsMoreWrapper = document.getElementById('eventsMoreWrapper');
-    let eventsVisible = false;
-
-    if (toggleEventsBtn && eventsMoreWrapper) {
-        toggleEventsBtn.addEventListener('click', function() {
-            if (eventsVisible) {
-                eventsMoreWrapper.classList.remove('events__more--visible');
-                eventsMoreWrapper.classList.add('events__more--hidden');
-                eventsVisible = false;
-                this.textContent = 'Показать все проекты';
-                this.setAttribute('aria-expanded', 'false');
-            } else {
-                eventsMoreWrapper.classList.remove('events__more--hidden');
-                eventsMoreWrapper.classList.add('events__more--visible');
-                eventsVisible = true;
-                this.textContent = 'Скрыть проекты';
-                this.setAttribute('aria-expanded', 'true');
-                const rmEv = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                eventsMoreWrapper.scrollIntoView({ behavior: rmEv ? 'auto' : 'smooth', block: 'nearest' });
-            }
-        });
-    }
-
-    const docTabButtons = document.querySelectorAll('.documents-tabs__btn');
-    const docTabPanels = document.querySelectorAll('.documents-tabs__panel');
-
-    if (docTabButtons.length && docTabPanels.length) {
-        function activateDocTab(tabName) {
-            docTabButtons.forEach(btn => {
-                const active = btn.dataset.docTab === tabName;
-                btn.classList.toggle('is-active', active);
-                btn.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            docTabPanels.forEach(panel => {
-                const active = panel.dataset.docPanel === tabName;
-                panel.classList.toggle('is-active', active);
-                panel.setAttribute('aria-hidden', active ? 'false' : 'true');
-            });
-        }
-
-        docTabButtons.forEach(btn => {
-            btn.addEventListener('click', function() {
-                activateDocTab(this.dataset.docTab);
-            });
-            btn.addEventListener('keydown', function(e) {
-                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-                e.preventDefault();
-                const tabs = Array.from(docTabButtons);
-                const currentIndex = tabs.indexOf(this);
-                const dir = e.key === 'ArrowRight' ? 1 : -1;
-                const nextIndex = (currentIndex + dir + tabs.length) % tabs.length;
-                const nextTab = tabs[nextIndex];
-                nextTab.focus();
-                activateDocTab(nextTab.dataset.docTab);
-            });
-        });
-    }
-
     const sections = document.querySelectorAll('section[id]');
     const navLinkEls = document.querySelectorAll('.site-header__list a[href^="#"]');
 
@@ -792,60 +760,6 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('scroll', highlightNav);
     highlightNav();
 
-    const dropdowns = document.querySelectorAll('.site-header__dropdown');
-    dropdowns.forEach(dropdown => {
-        const trigger = dropdown.querySelector(':scope > a');
-        const menu = dropdown.querySelector('.site-header__submenu');
-        if (!trigger || !menu) return;
-        dropdown.addEventListener('mouseenter', () => trigger.setAttribute('aria-expanded', 'true'));
-        dropdown.addEventListener('mouseleave', () => {
-            if (window.matchMedia('(max-width: 767px)').matches) return;
-            trigger.setAttribute('aria-expanded', 'false');
-            dropdown.classList.remove('site-header__dropdown--open');
-        });
-        trigger.addEventListener('focus', () => trigger.setAttribute('aria-expanded', 'true'));
-        dropdown.addEventListener('focusout', (e) => {
-            if (window.matchMedia('(max-width: 767px)').matches) return;
-            if (!dropdown.contains(e.relatedTarget)) {
-                trigger.setAttribute('aria-expanded', 'false');
-                dropdown.classList.remove('site-header__dropdown--open');
-            }
-        });
-    });
-});
-
-document.querySelectorAll('.gallery__card').forEach((btn) => {
-    const img = btn.querySelector('img');
-    if (img && img.alt) btn.setAttribute('aria-label', img.alt);
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.awards__filter').forEach((button) => {
-        button.addEventListener('click', () => {
-            const filter = button.dataset.filter;
-            document.querySelectorAll('.awards__filter').forEach((other) => {
-                const active = other === button;
-                other.classList.toggle('is-active', active);
-                other.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            document.querySelectorAll('#awardsGrid .awards__card').forEach((card) => {
-                const show = filter === 'all' || card.dataset.type === filter;
-                card.classList.toggle('is-hidden', !show);
-            });
-        });
-    });
-
-    document.querySelectorAll('.materials__toggle').forEach((button) => {
-        button.addEventListener('click', () => {
-            const panel = document.getElementById(button.getAttribute('aria-controls'));
-            if (!panel) return;
-            const willOpen = button.getAttribute('aria-expanded') !== 'true';
-            button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            panel.inert = !willOpen;
-            const cat = button.closest('.materials__cat');
-            if (cat) cat.classList.toggle('is-open', willOpen);
-        });
-    });
 });
 
 document.addEventListener('keydown', function (e) {
@@ -858,12 +772,15 @@ document.addEventListener('keydown', function (e) {
     const active = document.activeElement;
     const tag = active && active.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    const rect = gallery.getBoundingClientRect();
     const focusInside = gallery.contains(active);
-    const onScreen = rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.3;
-    if (!focusInside && !onScreen) return;
+    if (!focusInside) return;
     e.preventDefault();
     changeSlide('galleryTrack', e.key === 'ArrowRight' ? 1 : -1);
+    if (active && active.classList.contains('slider__dot')) {
+        const index = Number(track.dataset.currentIndex || 0);
+        const dot = sliderDotsFor('galleryTrack')[index];
+        if (dot) dot.focus({ preventScroll: true });
+    }
 });
 
 // Кнопка «Наверх»
@@ -880,9 +797,4 @@ document.addEventListener('keydown', function (e) {
     }
     window.addEventListener('scroll', toggleVisibility, { passive: true });
     toggleVisibility();
-    backToTop.addEventListener('click', function(e) {
-        e.preventDefault();
-        const mainEl = document.getElementById('main-content');
-        scrollToHashTarget(mainEl);
-    });
 })();

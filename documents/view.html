@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="no-js">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -8,14 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../styles/style.min.css">
     <link rel="stylesheet" href="view.css">
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&amp;family=Unbounded:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 <body data-theme="ink-violet-light">
 <script>
 (function () {
     try {
-        var theme = localStorage.getItem('maxteachcard-theme');
+        var theme = localStorage.getItem('educator-theme') || localStorage.getItem('maxteachcard-theme');
         if (theme === 'ink-violet-dark') {
             document.body.setAttribute('data-theme', 'ink-violet-dark');
             document.documentElement.setAttribute('data-theme', 'ink-violet-dark');
@@ -45,38 +45,34 @@
             <h1 class="viewer__title" id="viewerTitle">Материал</h1>
             <p class="viewer__format" id="viewerFormat"></p>
             <div class="viewer__toolbar">
-                <a class="btn btn--primary" id="viewerDownload" href="#">Скачать оригинал</a>
+                <a class="btn btn--secondary" id="viewerPdf" target="_blank" rel="noopener" aria-label="Открыть PDF отдельно в новой вкладке" hidden>Открыть PDF отдельно</a>
+                <a class="btn btn--secondary" id="viewerPdfDownload" hidden>Скачать PDF</a>
+                <a class="btn btn--primary" id="viewerDownload" hidden>Скачать оригинал</a>
             </div>
-            <iframe class="viewer__frame" id="viewerFrame" title="Просмотр документа" hidden></iframe>
+            <p class="viewer__hint" id="viewerHint" hidden>Если документ ниже не отображается, откройте PDF отдельно или скачайте его.</p>
+            <iframe class="viewer__frame" id="viewerFrame" title="Просмотр документа" aria-describedby="viewerHint" hidden></iframe>
             <p class="viewer__missing" id="viewerMissing" hidden>Этот материал не найден. Вернитесь к списку.</p>
+                <div class="viewer__fallback" id="viewerFallback">
+                    <p>Документы доступны по прямым ссылкам в формате PDF. Выберите нужный материал.</p>
+                    <ul>
+                        <li><a href="pdf/park.pdf">Конспект занятия «Парк развлечений»</a></li>
+                        <li><a href="pdf/solnechny.pdf">Конспект занятия «Солнечный город»</a></li>
+                        <li><a href="pdf/progulka.pdf">Прогулка в весенний лес</a></li>
+                        <li><a href="pdf/ten.pdf">Дидактическая игра «Найди тень»</a></li>
+                        <li><a href="pdf/nikto.pdf">Проект «Никто не забыт, ничто не забыто»</a></li>
+                        <li><a href="pdf/multfilm.pdf">Проект «Создание мультфильма»</a></li>
+                        <li><a href="pdf/kukly.pdf">Проект «Кукольный салон моды»</a></li>
+                        <li><a href="pdf/zdorovie.pdf">Использование здоровьеформирующих технологий</a></li>
+                        <li><a href="pdf/experiment.pdf">Интерактивное оборудование на занятиях по экспериментальной деятельности</a></li>
+                        <li><a href="pdf/lego-stem.pdf">Выступление: LEGO-конструирование и робототехника</a></li>
+                        <li><a href="pdf/robot.pdf">Робототехника в детском саду</a></li>
+                        <li><a href="pdf/roditeli.pdf">Родительское собрание «Скоро в школу»</a></li>
+                    </ul>
+                </div>
         </div>
     </main>
     <script src="catalog.js"></script>
     <script src="../scripts/script.min.js"></script>
-    <script>
-    (function () {
-        var params = new URLSearchParams(window.location.search);
-        var item = (window.MATERIAL_CATALOG || {})[params.get('id')];
-        var title = document.getElementById('viewerTitle');
-        var format = document.getElementById('viewerFormat');
-        var frame = document.getElementById('viewerFrame');
-        var download = document.getElementById('viewerDownload');
-        var missing = document.getElementById('viewerMissing');
-        if (!item) {
-            missing.hidden = false;
-            download.hidden = true;
-            return;
-        }
-        document.title = item.title + ' — Волкова Анна Викторовна';
-        title.textContent = item.title;
-        format.textContent = item.format === 'Word' ? 'Документ Word' : 'Презентация PowerPoint';
-        frame.src = item.pdf;
-        frame.hidden = false;
-        frame.title = item.title;
-        download.href = item.original;
-        download.setAttribute('download', item.download);
-        download.textContent = item.format === 'Word' ? 'Скачать DOCX' : 'Скачать оригинал';
-    })();
-    </script>
+    <script src="view.js"></script>
 </body>
 </html>

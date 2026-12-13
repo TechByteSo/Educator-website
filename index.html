@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="no-js" data-site="educator">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -17,12 +17,15 @@
     />
     <meta name="author" content="Волкова Анна Викторовна" />
     <meta name="theme-color" content="#f9f2fe" />
+    <link rel="canonical" href="https://techbyteso.github.io/Educator-website/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Воспитатель Волкова Анна Викторовна" />
     <meta
       name="twitter:description"
-      content="Портфолио воспитателя детского сада: занятия, проекты, грамоты и фотографии."
+      content="Портфолио воспитателя МБОУ СОШ № 5 с УИОП (корпус 3), г. Солнечногорск."
     />
+    <meta name="twitter:image" content="https://techbyteso.github.io/Educator-website/images/social/educator-preview.jpg" />
+    <meta name="twitter:image:alt" content="Волкова Анна Викторовна — персональный сайт воспитателя. Педагогические разработки, награды и опыт работы." />
     <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
     <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
@@ -35,6 +38,13 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Волкова Анна Викторовна — персональный сайт воспитателя" />
+    <meta property="og:url" content="https://techbyteso.github.io/Educator-website/" />
+    <meta property="og:image" content="https://techbyteso.github.io/Educator-website/images/social/educator-preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Волкова Анна Викторовна — персональный сайт воспитателя. Педагогические разработки, награды и опыт работы." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -54,6 +64,7 @@
           {
             "@type": "WebSite",
             "name": "Воспитатель Волкова Анна Викторовна",
+            "url": "https://techbyteso.github.io/Educator-website/",
             "inLanguage": "ru-RU"
           }
         ]
@@ -63,7 +74,7 @@
     <link rel="stylesheet" href="styles/style.min.css" />
     <link rel="stylesheet" href="styles/slider.min.css" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&amp;family=Unbounded:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
     <link
@@ -77,7 +88,7 @@
     <script>
       (function () {
         try {
-          var theme = localStorage.getItem("maxteachcard-theme");
+          var theme = localStorage.getItem("educator-theme") || localStorage.getItem("maxteachcard-theme");
           if (theme === "ink-violet-dark") {
             document.body.setAttribute("data-theme", "ink-violet-dark");
             document.documentElement.setAttribute(
@@ -200,7 +211,7 @@
                 <i class="fas fa-award"></i>
               </div>
               <div class="stats__value">Высшая</div>
-              <div class="stats__label">Квалификационная категория</div>
+              <div class="stats__label"><span class="stats__label-full">Квалификационная категория</span><span class="stats__label-short">Категория</span></div>
             </div>
             <div class="stats__item">
               <div class="stats__icon" aria-hidden="true">
@@ -235,14 +246,26 @@
                 квалификационной категории. Награждена Почётной грамотой
                 Министерством образования Московской области. Является призером
                 муниципального конкурса педагог года в номинации "Воспитатель
-                года-2016" Образование - высшее. Закончила с отличием ФГБОУ
+                года-2016"
+              </p>
+              <p>
+                Образование - высшее. Закончила с отличием ФГБОУ
                 «Российский государственный социальный университет» г.Москва,
-                2015&#x20; Ежегодно проходит курсы повышения квалификации и
+                2015&#x20;
+              </p>
+              <p>
+                Ежегодно проходит курсы повышения квалификации и
                 Профессиональной переподготовки. Является спикером семинаров на
-                различных стажировочных площадках. В работе с детьми продвигает
+                различных стажировочных площадках.
+              </p>
+              <p>
+                В работе с детьми продвигает
                 направления "Развитие креативности у детей дошкольного
                 возраста"," Простые машины и механизмы организация работы ДОУ с
-                помощью образовательных конструкторов". &#x20;Волкова Анна
+                помощью образовательных конструкторов".
+              </p>
+              <p>
+                &#x20;Волкова Анна
                 Викторовна, как и ее воспитанники, являются победителями и
                 призерами муниципальных и всероссийских конкурсов. &#x20;
               </p>
@@ -966,6 +989,8 @@
               <span class="awards__caption">«Орлята-дошколята», 2023–2024</span>
             </button>
           </div>
+          <div class="awards__more"><button type="button" class="btn btn--secondary" id="awardsMore" aria-controls="awardsGrid" aria-expanded="false" hidden>Показать все</button></div>
+          <p class="visually-hidden" id="awardsStatus" role="status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -980,12 +1005,9 @@
             отдельной странице. Оригинал можно скачать.
           </p>
           <div class="materials__list">
-            <article class="materials__cat">
-              <button
-                type="button"
+            <details class="materials__cat">
+              <summary
                 class="materials__toggle"
-                aria-expanded="false"
-                aria-controls="materials-lessons"
               >
                 <i class="fas fa-book-open" aria-hidden="true"></i>
                 <span class="materials__toggle-text">
@@ -998,8 +1020,8 @@
                   class="fas fa-chevron-down materials__chevron"
                   aria-hidden="true"
                 ></i>
-              </button>
-              <div class="materials__panel" id="materials-lessons" inert>
+              </summary>
+              <div class="materials__panel" id="materials-lessons">
                 <div class="materials__panel-content">
                   <div class="materials__format">
                     <h3>
@@ -1007,17 +1029,17 @@
                     </h3>
                     <ul>
                       <li>
-                        <a href="documents/view.html?id=park"
+                        <a href="documents/pdf/park.pdf" data-material-id="park"
                           >Конспект занятия «Парк развлечений»</a
                         >
                       </li>
                       <li>
-                        <a href="documents/view.html?id=solnechny"
+                        <a href="documents/pdf/solnechny.pdf" data-material-id="solnechny"
                           >Конспект занятия «Солнечный город»</a
                         >
                       </li>
                       <li>
-                        <a href="documents/view.html?id=progulka"
+                        <a href="documents/pdf/progulka.pdf" data-material-id="progulka"
                           >Прогулка в весенний лес</a
                         >
                       </li>
@@ -1030,7 +1052,7 @@
                     </h3>
                     <ul>
                       <li>
-                        <a href="documents/view.html?id=ten"
+                        <a href="documents/pdf/ten.pdf" data-material-id="ten"
                           >Дидактическая игра «Найди тень»</a
                         >
                       </li>
@@ -1038,13 +1060,10 @@
                   </div>
                 </div>
               </div>
-            </article>
-            <article class="materials__cat">
-              <button
-                type="button"
+            </details>
+            <details class="materials__cat">
+              <summary
                 class="materials__toggle"
-                aria-expanded="false"
-                aria-controls="materials-projects"
               >
                 <i class="fas fa-lightbulb" aria-hidden="true"></i>
                 <span class="materials__toggle-text">
@@ -1055,8 +1074,8 @@
                   class="fas fa-chevron-down materials__chevron"
                   aria-hidden="true"
                 ></i>
-              </button>
-              <div class="materials__panel" id="materials-projects" inert>
+              </summary>
+              <div class="materials__panel" id="materials-projects">
                 <div class="materials__panel-content">
                   <div class="materials__format">
                     <h3>
@@ -1064,12 +1083,12 @@
                     </h3>
                     <ul>
                       <li>
-                        <a href="documents/view.html?id=nikto"
+                        <a href="documents/pdf/nikto.pdf" data-material-id="nikto"
                           >Проект «Никто не забыт, ничто не забыто»</a
                         >
                       </li>
                       <li>
-                        <a href="documents/view.html?id=multfilm"
+                        <a href="documents/pdf/multfilm.pdf" data-material-id="multfilm"
                           >Проект «Создание мультфильма»</a
                         >
                       </li>
@@ -1082,7 +1101,7 @@
                     </h3>
                     <ul>
                       <li>
-                        <a href="documents/view.html?id=kukly"
+                        <a href="documents/pdf/kukly.pdf" data-material-id="kukly"
                           >Проект «Кукольный салон моды»</a
                         >
                       </li>
@@ -1090,13 +1109,10 @@
                   </div>
                 </div>
               </div>
-            </article>
-            <article class="materials__cat">
-              <button
-                type="button"
+            </details>
+            <details class="materials__cat">
+              <summary
                 class="materials__toggle"
-                aria-expanded="false"
-                aria-controls="materials-talks"
               >
                 <i class="fas fa-microphone" aria-hidden="true"></i>
                 <span class="materials__toggle-text">
@@ -1107,8 +1123,8 @@
                   class="fas fa-chevron-down materials__chevron"
                   aria-hidden="true"
                 ></i>
-              </button>
-              <div class="materials__panel" id="materials-talks" inert>
+              </summary>
+              <div class="materials__panel" id="materials-talks">
                 <div class="materials__panel-content">
                   <div class="materials__format">
                     <h3>
@@ -1117,23 +1133,23 @@
                     </h3>
                     <ul>
                       <li>
-                        <a href="documents/view.html?id=zdorovie"
+                        <a href="documents/pdf/zdorovie.pdf" data-material-id="zdorovie"
                           >Использование здоровьеформирующих технологий</a
                         >
                       </li>
                       <li>
-                        <a href="documents/view.html?id=experiment"
+                        <a href="documents/pdf/experiment.pdf" data-material-id="experiment"
                           >Интерактивное оборудование на занятиях по
                           экспериментальной деятельности</a
                         >
                       </li>
                       <li>
-                        <a href="documents/view.html?id=lego-stem"
+                        <a href="documents/pdf/lego-stem.pdf" data-material-id="lego-stem"
                           >Выступление: LEGO-конструирование и робототехника</a
                         >
                       </li>
                       <li>
-                        <a href="documents/view.html?id=robot"
+                        <a href="documents/pdf/robot.pdf" data-material-id="robot"
                           >Робототехника в детском саду</a
                         >
                       </li>
@@ -1141,13 +1157,10 @@
                   </div>
                 </div>
               </div>
-            </article>
-            <article class="materials__cat">
-              <button
-                type="button"
+            </details>
+            <details class="materials__cat">
+              <summary
                 class="materials__toggle"
-                aria-expanded="false"
-                aria-controls="materials-parents"
               >
                 <i class="fas fa-people-roof" aria-hidden="true"></i>
                 <span class="materials__toggle-text">
@@ -1158,8 +1171,8 @@
                   class="fas fa-chevron-down materials__chevron"
                   aria-hidden="true"
                 ></i>
-              </button>
-              <div class="materials__panel" id="materials-parents" inert>
+              </summary>
+              <div class="materials__panel" id="materials-parents">
                 <div class="materials__panel-content">
                   <div class="materials__format">
                     <h3>
@@ -1168,7 +1181,7 @@
                     </h3>
                     <ul>
                       <li>
-                        <a href="documents/view.html?id=roditeli"
+                        <a href="documents/pdf/roditeli.pdf" data-material-id="roditeli"
                           >Родительское собрание «Скоро в школу»</a
                         >
                       </li>
@@ -1176,7 +1189,7 @@
                   </div>
                 </div>
               </div>
-            </article>
+            </details>
           </div>
         </div>
       </section>
@@ -1184,9 +1197,10 @@
       <section id="gallery" class="gallery">
         <div class="layout__container">
           <h2 class="section__title">Галерея</h2>
-          <p class="section__lead">
+          <p class="section__lead" id="galleryHelp">
             Фотографии из практики. Листайте стрелками, точками или свайпом.
-            Нажмите на снимок, чтобы открыть его на весь экран.
+            Нажмите на снимок или выберите его клавишей Tab и нажмите Enter,
+            чтобы открыть увеличенный просмотр.
           </p>
           <div class="gallery-slider">
             <div class="slider__container">
@@ -1199,11 +1213,10 @@
               >
                 <i class="fas fa-chevron-left" aria-hidden="true"></i>
               </button>
+              <div class="gallery-slider__viewport">
               <div
                 class="slider__track"
                 id="galleryTrack"
-                tabindex="0"
-                aria-label="Слайдер фотографий"
               >
                 <div
                   class="slider__slide"
@@ -1213,9 +1226,8 @@
                   <img
                     src="images/webp/gallery/g01.webp"
                     alt="Воспитатель с детьми на участке детского сада"
-                    loading="eager"
-                    decoding="async"
-                  />
+                    loading="lazy"
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1226,8 +1238,7 @@
                     src="images/webp/gallery/g02.webp"
                     alt="Группа детского сада на экскурсии в пожарной части"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1238,8 +1249,7 @@
                     src="images/webp/gallery/g03.webp"
                     alt="Праздник в группе детского сада"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1250,8 +1260,7 @@
                     src="images/webp/gallery/g04.webp"
                     alt="Воспитатель играет с детьми за столом в группе"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1262,8 +1271,7 @@
                     src="images/webp/gallery/g05.webp"
                     alt="Дети со знаками дорожного движения на занятии"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1274,8 +1282,7 @@
                     src="images/webp/gallery/g06.webp"
                     alt="Волкова Анна Викторовна с ребёнком на празднике"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1286,344 +1293,315 @@
                     src="images/webp/gallery/g07.webp"
                     alt="Утренник в детском саду: дети и педагоги"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="600" height="400" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 1"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Конструирование за общим столом"
+                  data-desc="Дети собирают модели из деталей конструктора."
                 >
                   <img
                     src="images/webp/gallery/n01.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети собирают модели из деталей конструктора."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 2"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Совместная постройка"
+                  data-desc="Двое детей работают над общей моделью из конструктора."
                 >
                   <img
                     src="images/webp/gallery/n02.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Двое детей работают над общей моделью из конструктора."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 3"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Деревянный лабиринт"
+                  data-desc="Девочка выполняет задание с настольным лабиринтом."
                 >
                   <img
                     src="images/webp/gallery/n03.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Девочка выполняет задание с настольным лабиринтом."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 4"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Настольные задания"
+                  data-desc="Дети работают с игровыми полями и цветными деталями."
                 >
                   <img
                     src="images/webp/gallery/n04.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети работают с игровыми полями и цветными деталями."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 5"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Развивающие игры"
+                  data-desc="Двое детей выполняют настольные задания с цветными элементами."
                 >
                   <img
                     src="images/webp/gallery/n05.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Двое детей выполняют настольные задания с цветными элементами."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 6"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Задания с цветными деталями"
+                  data-desc="Дети занимаются за общим столом с игровыми наборами."
                 >
                   <img
                     src="images/webp/gallery/n06.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети занимаются за общим столом с игровыми наборами."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 7"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Масленица на прогулке"
+                  data-desc="Праздничные костюмы и фоторамка на зимней площадке."
                 >
                   <img
                     src="images/webp/gallery/n07.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Праздничные костюмы и фоторамка на зимней площадке."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 8"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Масленичная фоторамка"
+                  data-desc="Ребёнок фотографируется у праздничной рамки на улице."
                 >
                   <img
                     src="images/webp/gallery/n08.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок фотографируется у праздничной рамки на улице."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 9"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Цветные палочки"
+                  data-desc="Ребёнок выполняет задание с набором цветных палочек."
                 >
                   <img
                     src="images/webp/gallery/n09.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок выполняет задание с набором цветных палочек."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 10"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Работа по схеме"
+                  data-desc="Дети выкладывают цветные палочки рядом с карточками заданий."
                 >
                   <img
                     src="images/webp/gallery/n10.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети выкладывают цветные палочки рядом с карточками заданий."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 11"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Занятие с цветными палочками"
+                  data-desc="Дети работают с наборами палочек и карточками за общим столом."
                 >
                   <img
                     src="images/webp/gallery/n11.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети работают с наборами палочек и карточками за общим столом."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 12"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Подвижная игра с обручами"
+                  data-desc="Дети играют с мячами и обручами в зале."
                 >
                   <img
                     src="images/webp/gallery/n12.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети играют с мячами и обручами в зале."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 13"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Игра с мячами"
+                  data-desc="Группа детей собирает мячи в обручи на полу."
                 >
                   <img
                     src="images/webp/gallery/n13.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Группа детей собирает мячи в обручи на полу."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 14"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Детские поделки"
+                  data-desc="Дети показывают свои творческие работы."
                 >
                   <img
                     src="images/webp/gallery/n14.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети показывают свои творческие работы."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 15"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Осенняя прогулка"
+                  data-desc="Дети стоят рядом с сердцем, выложенным из осенних листьев."
                 >
                   <img
                     src="images/webp/gallery/n15.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети стоят рядом с сердцем, выложенным из осенних листьев."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 16"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Поздравления ко Дню отца"
+                  data-desc="Дети показывают открытки на фоне праздничного плаката."
                 >
                   <img
                     src="images/webp/gallery/n16.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети показывают открытки на фоне праздничного плаката."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 17"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Творческие работы группы"
+                  data-desc="Дети показывают рисунки и поделки."
                 >
                   <img
                     src="images/webp/gallery/n17.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети показывают рисунки и поделки."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 18"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Счёт на интерактивной панели"
+                  data-desc="Девочка выбирает число на экране с цифрами."
                 >
                   <img
                     src="images/webp/gallery/n18.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Девочка выбирает число на экране с цифрами."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 19"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Задание на интерактивной панели"
+                  data-desc="Ребёнок работает у экрана с игровым заданием."
                 >
                   <img
                     src="images/webp/gallery/n19.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок работает у экрана с игровым заданием."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 20"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Интерактивная игра"
+                  data-desc="Ребёнок выбирает элементы задания на большом экране."
                 >
                   <img
                     src="images/webp/gallery/n20.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок выбирает элементы задания на большом экране."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 21"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Задание с воздушными шарами"
+                  data-desc="Девочка работает у экрана с изображениями воздушных шаров."
                 >
                   <img
                     src="images/webp/gallery/n21.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Девочка работает у экрана с изображениями воздушных шаров."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 22"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Модель на игровом поле"
+                  data-desc="Ребёнок показывает собранную модель на настольном игровом поле."
                 >
                   <img
                     src="images/webp/gallery/n22.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок показывает собранную модель на настольном игровом поле."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 23"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Задание с цветами на экране"
+                  data-desc="Ребёнок выбирает ответ в игре с изображениями цветов."
                 >
                   <img
                     src="images/webp/gallery/n23.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок выбирает ответ в игре с изображениями цветов."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 24"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Задание с зонтиками"
+                  data-desc="Ребёнок выполняет задание с изображениями зонтиков на панели."
                 >
                   <img
                     src="images/webp/gallery/n24.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Ребёнок выполняет задание с изображениями зонтиков на панели."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 25"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Работа вместе с педагогом"
+                  data-desc="Педагог помогает ребёнку работать с моделью на игровом поле."
                 >
                   <img
                     src="images/webp/gallery/n25.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Педагог помогает ребёнку работать с моделью на игровом поле."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 26"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Совместная модель"
+                  data-desc="Трое детей показывают результат работы с конструктором."
                 >
                   <img
                     src="images/webp/gallery/n26.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Трое детей показывают результат работы с конструктором."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 27"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="Командная работа с конструктором"
+                  data-desc="Дети вместе собирают модель на настольном игровом поле."
                 >
                   <img
                     src="images/webp/gallery/n27.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Дети вместе собирают модель на настольном игровом поле."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="720" height="1280" />
                 </div>
                 <div
                   class="slider__slide"
-                  data-title="Практика, фото 28"
-                  data-desc="Снимок из новых материалов педагога."
+                  data-title="День народного единства"
+                  data-desc="Общая фотография детей и педагога на праздничном мероприятии."
                 >
                   <img
                     src="images/webp/gallery/n28.webp"
-                    alt="Фотография из практики в детском саду"
+                    alt="Общая фотография детей и педагога на праздничном мероприятии."
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1280" height="720" />
                 </div>
                 <div
                   class="slider__slide"
@@ -1634,9 +1612,18 @@
                     src="images/webp/gallery/event.webp"
                     alt="Волкова Анна Викторовна на празднике «Воспитатель года»"
                     loading="lazy"
-                    decoding="async"
-                  />
+                    decoding="async" width="1920" height="1280" />
                 </div>
+              </div>
+              <button
+                type="button"
+                class="gallery-slider__open"
+                id="galleryOpen"
+                aria-label="Открыть фотографию"
+                aria-describedby="galleryHelp"
+                aria-haspopup="dialog"
+                aria-controls="portfolioLightbox"
+              ></button>
               </div>
               <button
                 type="button"
@@ -1647,12 +1634,6 @@
               >
                 <i class="fas fa-chevron-right" aria-hidden="true"></i>
               </button>
-            </div>
-            <div
-              class="slider__controls"
-              id="galleryDots"
-              aria-label="Переход к фотографии"
-            ></div>
             <p
               class="gallery-slider__status"
               id="galleryStatus"
@@ -1660,6 +1641,13 @@
             >
               1 из 36
             </p>
+            </div>
+            <div
+              class="slider__controls"
+              id="galleryDots"
+              role="group"
+              aria-label="Переход к фотографии"
+            ></div>
           </div>
         </div>
       </section>
@@ -1668,50 +1656,42 @@
         <div class="layout__container">
           <h2 class="section__title">Вопросы и ответы</h2>
           <div class="faq__list">
-            <div class="faq__item">
-              <button
-                type="button"
+            <details class="faq__item" name="educator-faq">
+              <summary
                 class="faq__question"
                 id="faq-btn-1"
-                aria-expanded="false"
-                aria-controls="faq-ans-1"
               >
                 <span class="faq__question-text"
                   >Где работает Анна Викторовна?</span
                 >
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
+              </summary>
               <div
                 class="faq__answer"
                 id="faq-ans-1"
                 role="region"
-                aria-labelledby="faq-btn-1"
-              >
+                aria-labelledby="faq-btn-1">
                 <p>
                   Анна Викторовна работает воспитателем в МБОУ СОШ № 5 с УИОП
                   (корпус 3).
                 </p>
               </div>
-            </div>
-            <div class="faq__item">
-              <button
-                type="button"
+            </details>
+            <details class="faq__item" name="educator-faq">
+              <summary
                 class="faq__question"
                 id="faq-btn-2"
-                aria-expanded="false"
-                aria-controls="faq-ans-2"
               >
                 <span class="faq__question-text"
                   >С какими детьми связана практика в материалах?</span
                 >
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
+              </summary>
               <div
                 class="faq__answer"
                 id="faq-ans-2"
                 role="region"
-                aria-labelledby="faq-btn-2"
-              >
+                aria-labelledby="faq-btn-2">
                 <p>
                   В конспектах — подготовительная к школе группа, дети 6–7 лет.
                   В презентации о здоровье — группы № 2 и № 8. В грамоте 2016
@@ -1719,26 +1699,22 @@
                   года — группа «Росинка».
                 </p>
               </div>
-            </div>
-            <div class="faq__item">
-              <button
-                type="button"
+            </details>
+            <details class="faq__item" name="educator-faq">
+              <summary
                 class="faq__question"
                 id="faq-btn-3"
-                aria-expanded="false"
-                aria-controls="faq-ans-3"
               >
                 <span class="faq__question-text"
                   >Чем можно заниматься на занятиях?</span
                 >
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
+              </summary>
               <div
                 class="faq__answer"
                 id="faq-ans-3"
                 role="region"
-                aria-labelledby="faq-btn-3"
-              >
+                aria-labelledby="faq-btn-3">
                 <p>
                   По имеющимся материалам это здоровьесбережение,
                   конструирование, эксперименты и окружающий мир, создание
@@ -1747,24 +1723,20 @@
                   детского сада в документах нет.
                 </p>
               </div>
-            </div>
-            <div class="faq__item">
-              <button
-                type="button"
+            </details>
+            <details class="faq__item" name="educator-faq">
+              <summary
                 class="faq__question"
                 id="faq-btn-4"
-                aria-expanded="false"
-                aria-controls="faq-ans-4"
               >
                 <span class="faq__question-text">Как посмотреть грамоты?</span>
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
+              </summary>
               <div
                 class="faq__answer"
                 id="faq-ans-4"
                 role="region"
-                aria-labelledby="faq-btn-4"
-              >
+                aria-labelledby="faq-btn-4">
                 <p>
                   Они собраны в разделе «Грамоты и награды» и идут от ранних к
                   поздним. Фильтр оставляет дипломы, грамоты, сертификаты или
@@ -1773,40 +1745,36 @@
                   или нажатием рядом с изображением.
                 </p>
               </div>
-            </div>
-            <div class="faq__item">
-              <button
-                type="button"
+            </details>
+            <details class="faq__item" name="educator-faq">
+              <summary
                 class="faq__question"
                 id="faq-btn-5"
-                aria-expanded="false"
-                aria-controls="faq-ans-5"
               >
                 <span class="faq__question-text">Как связаться?</span>
                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
+              </summary>
               <div
                 class="faq__answer"
                 id="faq-ans-5"
                 role="region"
-                aria-labelledby="faq-btn-5"
-              >
+                aria-labelledby="faq-btn-5">
                 <p>
-                  По вопросам, связанным с детским садом № 10, можно позвонить
+                  По вопросам работы детского сада можно позвонить
                   по телефону 8 (496) 264-25-14.
                 </p>
               </div>
-            </div>
+            </details>
           </div>
         </div>
       </section>
 
       <section id="contact" class="schedule">
         <div class="layout__container">
-          <h2 class="section__title">Контакты детского сада</h2>
+          <h2 class="section__title">Контакты учреждения</h2>
           <div class="schedule__layout">
             <div class="schedule__info">
-              <h3>МБДОУ «Детский сад» № 10</h3>
+              <h3>МБОУ СОШ № 5 с УИОП (корпус 3), г. Солнечногорск</h3>
               <div class="schedule__item">
                 <i class="fas fa-location-dot" aria-hidden="true"></i>
                 <div>
@@ -1817,13 +1785,10 @@
                   </p>
                 </div>
               </div>
-              <p class="schedule__note">
-                Телефон указан в проекте МБДОУ «Детский сад» № 10.
-              </p>
             </div>
             <div class="schedule__calendar">
-              <h3>Связаться с учреждением</h3>
-              <p>По вопросам, которые касаются детского сада</p>
+              <h3>Телефон детского сада</h3>
+              <p>По вопросам работы детского сада</p>
               <p class="schedule__contact">
                 <i class="fas fa-phone" aria-hidden="true"></i>
                 <a href="tel:+74962642514">8 (496) 264-25-14</a>
@@ -1857,7 +1822,7 @@
         </button>
       </div>
       <div class="lightbox__caption"></div>
-      <p class="lightbox__counter" hidden></p>
+      <p class="lightbox__counter" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       <div class="lightbox__dots"></div>
     </div>
 
@@ -1873,13 +1838,13 @@
 
     <footer>
       <div class="layout__container">
-        <p>
-          &copy; 2026 Волкова Анна Викторовна, воспитатель МБОУ СОШ № 5 с УИОП
-          (корпус 3), г. Солнечногорск.
-        </p>
+        <p>Волкова Анна Викторовна</p>
+        <p>Персональный сайт воспитателя</p>
       </div>
     </footer>
 
     <script src="scripts/script.min.js"></script>
+    <script src="scripts/accordions.min.js"></script>
+    <script src="scripts/awards.min.js"></script>
   </body>
 </html>

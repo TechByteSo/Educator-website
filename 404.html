@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Страница не найдена</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link id="notFoundIcon" rel="icon" type="image/svg+xml">
     <style>
         * { box-sizing: border-box; }
         body {
@@ -28,7 +28,41 @@
     <div>
         <h1>404</h1>
         <p>Такой страницы нет.</p>
-        <p><a href="index.html">На главную</a></p>
+        <p><a id="notFoundHome" href="index.html">На главную</a></p>
     </div>
+    <script>
+    (async function () {
+        if (window.location.protocol === 'file:') {
+            document.getElementById('notFoundHome').href = new URL('index.html', window.location.href).href;
+            document.getElementById('notFoundIcon').href = new URL('favicon.svg', window.location.href).href;
+            return;
+        }
+        // Запасной путь готов до первого fetch и сохраняется при сбое сети.
+        const projectBase = '/Educator-website/';
+        const pathname = window.location.pathname;
+        const fallbackBase = pathname === projectBase.slice(0, -1) || pathname.startsWith(projectBase)
+            ? projectBase : '/';
+        document.getElementById('notFoundHome').href = fallbackBase + 'index.html';
+        document.getElementById('notFoundIcon').href = fallbackBase + 'favicon.svg';
+        // На статическом хостинге 404 может открыться по вложенному неверному адресу.
+        // Находим ближайшую главную Educator, включая размещение сайта в подпапке.
+        const folders = pathname.split('/');
+        folders.pop();
+        while (folders.length) {
+            const base = folders.join('/') + '/';
+            try {
+                const response = await fetch(base + 'index.html');
+                if (response.ok && /data-site=["']educator["']/.test(await response.text())) {
+                    document.getElementById('notFoundHome').href = base + 'index.html';
+                    document.getElementById('notFoundIcon').href = base + 'favicon.svg';
+                    return;
+                }
+            } catch (_) {
+                // Запасная ссылка на главную сайта остаётся доступной.
+            }
+            folders.pop();
+        }
+    })();
+    </script>
 </body>
 </html>
