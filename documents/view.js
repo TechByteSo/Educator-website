@@ -5,7 +5,8 @@
     const item = Object.prototype.hasOwnProperty.call(catalog, materialId) ? catalog[materialId] : null;
     const title = document.getElementById('viewerTitle');
     const format = document.getElementById('viewerFormat');
-    const frame = document.getElementById('viewerFrame');
+    const reader = document.getElementById('pdfReader');
+    const readerError = document.getElementById('pdfReaderError');
     const pdf = document.getElementById('viewerPdf');
     const pdfDownload = document.getElementById('viewerPdfDownload');
     const download = document.getElementById('viewerDownload');
@@ -43,8 +44,23 @@
     download.textContent = 'Скачать ' + extension + ' (' + fileSize(item.originalBytes) + ')';
     download.hidden = false;
     hint.hidden = false;
-    frame.src = item.pdf;
-    frame.title = item.title;
-    frame.hidden = false;
     fallback.hidden = true;
+    if (window.location.protocol === 'file:') {
+        const frame = document.getElementById('viewerFrame');
+        frame.src = item.pdf;
+        frame.title = item.title;
+        frame.hidden = false;
+        hint.textContent = 'При открытии сайта из файла используется просмотрщик браузера. Если документ не отображается, откройте PDF отдельно или скачайте его.';
+        return;
+    }
+    reader.setAttribute('data-pdf', item.pdf);
+    reader.hidden = false;
+    const module = document.createElement('script');
+    module.type = 'module';
+    module.src = 'pdf-reader.mjs';
+    module.addEventListener('error', function () {
+        reader.hidden = true;
+        readerError.hidden = false;
+    });
+    document.body.appendChild(module);
 })();

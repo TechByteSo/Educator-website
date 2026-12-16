@@ -521,6 +521,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 description.textContent = d.desc;
                 lightboxCaption.appendChild(description);
             }
+            lightboxCaption.scrollTop = 0;
         }
 
         function closeLightbox() {

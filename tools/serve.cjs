@@ -9,6 +9,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, 'documents/catalog.js
 const materials = new Set(Object.values(catalog).flatMap((item) => [item.pdf, item.original])
     .map((file) => path.relative(root, path.resolve(root, 'documents', file)).split(path.sep).join('/')));
 const types = {
+    '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.ttf': 'font/ttf',
     '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
     '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.pdf': 'application/pdf',
@@ -35,6 +36,9 @@ http.createServer((request, response) => {
             || /^(styles|scripts)\/[a-zA-Z0-9._-]+\.(css|js)$/.test(relative)
             || /^images\/webp\/(awards|gallery|hero)\/[^/]+\.webp$/.test(relative)
             || /^images\/social\/[a-zA-Z0-9._-]+\.jpg$/.test(relative)
+            || relative === 'documents/pdf-reader.mjs'
+            || /^vendor\/pdfjs\/(pdf(?:\.worker)?\.mjs|text-layer\.css)$/.test(relative)
+            || /^vendor\/pdfjs\/(cmaps|standard_fonts|wasm|iccs)\/[a-zA-Z0-9._-]+\.(bcmap|pfb|ttf|wasm|js|icc)$/.test(relative)
             || materials.has(relative);
         const privateFile = relative.split('/').some((part) => part.startsWith('.'))
             || /^(tools|node_modules)\//.test(relative) || /\.(md|lnk|json|cjs)$/i.test(relative);

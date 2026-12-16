@@ -1080,7 +1080,6 @@ footer {
         overflow: hidden;
         opacity: 0;
         visibility: hidden;
-        transition: max-height 0.35s ease, opacity 0.3s ease, visibility 0.3s;
     }
     .site-header__list--open {
         max-height: 85vh;
@@ -1969,6 +1968,7 @@ footer {
         opacity: 0;
         visibility: hidden;
         z-index: 30;
+        transition: max-height 0.35s ease, opacity 0.3s ease, visibility 0.35s;
     }
     .site-header__nav .site-header__list.site-header__list--open {
         max-height: calc(100dvh - var(--site-header-height, 4rem));
@@ -2326,6 +2326,49 @@ h1, h2, h3,
 .lightbox__caption p {
     font-size: 1rem;
     line-height: 1.55;
+}
+
+/* На низком горизонтальном экране подпись не отнимает высоту у снимка. */
+@media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+    .lightbox {
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 36%);
+        grid-template-rows: minmax(0, 1fr) 48px;
+        gap: 8px 12px;
+        padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    }
+
+    .lightbox__slider {
+        grid-area: 1 / 1 / -1 / 2;
+    }
+
+    .lightbox__caption {
+        grid-area: 1 / 2 / 2 / 3;
+        align-self: stretch;
+        min-height: 0;
+        max-height: none;
+        margin-top: 60px;
+    }
+
+    .lightbox__caption h3 {
+        font-size: 0.9375rem;
+    }
+
+    .lightbox__caption p {
+        font-size: 0.875rem;
+        line-height: 1.45;
+    }
+
+    .lightbox__prev,
+    .lightbox__next,
+    .lightbox__counter {
+        grid-area: 2 / 2 / 3 / 3;
+    }
+
+    .lightbox__prev { justify-self: start; }
+    .lightbox__next { justify-self: end; }
+    .lightbox__counter { justify-self: center; }
+    .lightbox__dots { display: none; }
+    .lightbox--single { grid-template-rows: minmax(0, 1fr); }
 }
 
 @media (max-width: 767px) {

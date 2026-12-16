@@ -83,30 +83,44 @@ for (const tag of read('index.html').matchAll(/<div\b[^>]*class="(?:materials__p
 }
 
 // Запускаем только проверенный скрипт выбора материала в изолированной модели DOM.
-// Iframe здесь — обычный объект; документы не открываются и сеть не используется.
+// Модуль PDF.js здесь не исполняется; документы и сеть не открываются.
 const viewerHtml = read('documents/view.html');
 const viewerScript = read('documents/view.js');
-function checkViewer(id) {
+function checkViewer(id, protocol = 'http:', moduleError = false) {
     const nodes = {};
     for (const match of viewerHtml.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
         nodes[match[1]] = { hidden: /\bhidden\b/.test(match[0]), setAttribute(name, value) { this[name] = value; } };
     }
-    const document = { getElementById: (name) => nodes[name] };
+    const scripts = [];
+    const document = { getElementById: (name) => nodes[name],
+        createElement: () => ({ addEventListener(name, callback) { this[name] = callback; } }),
+        body: { appendChild(script) { scripts.push(script); if (moduleError) script.error(); } } };
     const search = id === null ? '' : '?id=' + encodeURIComponent(id);
-    vm.runInNewContext(viewerScript, { window: { location: { search }, MATERIAL_CATALOG: catalog }, document, URLSearchParams }, { timeout: 1000 });
+    vm.runInNewContext(viewerScript, { window: { location: { search, protocol }, MATERIAL_CATALOG: catalog }, document, URLSearchParams }, { timeout: 1000 });
     const valid = Object.hasOwn(catalog, id);
     assert.equal(nodes.viewerMissing.hidden, valid, `Ошибка состояния: id=${id}`);
-    assert.equal(nodes.viewerFrame.hidden, !valid, `Ошибка iframe: id=${id}`);
+    assert.equal(nodes.pdfReader.hidden, !valid || protocol === 'file:' || moduleError, `Ошибка PDF.js: id=${id}`);
+    assert.equal(nodes.pdfReaderError.hidden, !(valid && moduleError));
+    assert.equal(nodes.viewerFrame.hidden, !(valid && protocol === 'file:'));
+    assert.equal(scripts.length, valid && protocol !== 'file:' ? 1 : 0);
     assert.equal(nodes.viewerDownload.hidden, !valid, `Ошибка скачивания: id=${id}`);
     assert.equal(nodes.viewerFallback.hidden, true, 'Запасной список скрывается после успешного запуска скрипта');
     for (const node of ['viewerPdf', 'viewerPdfDownload', 'viewerHint']) assert.equal(nodes[node].hidden, !valid, `Ошибка запасного просмотра: id=${id}`);
     if (valid) {
-        assert.equal(nodes.viewerFrame.src, catalog[id].pdf);
+        if (protocol === 'file:') {
+            assert.equal(nodes.viewerFrame.src, catalog[id].pdf);
+            assert.equal(nodes.viewerFrame.title, catalog[id].title);
+        } else assert.equal(nodes.viewerFrame.src, undefined, 'HTTP должен использовать PDF.js');
+        if (protocol !== 'file:') {
+            assert.equal(nodes.pdfReader['data-pdf'], catalog[id].pdf);
+            assert.equal(scripts[0].src, 'pdf-reader.mjs');
+            assert.equal(scripts[0].type, 'module');
+        }
         assert.equal(nodes.viewerDownload.href, catalog[id].original);
         assert.equal(nodes.viewerPdf.href, catalog[id].pdf);
         assert.equal(nodes.viewerPdfDownload.href, catalog[id].pdf);
         assert.equal(nodes.viewerTitle.textContent, catalog[id].title);
-    } else assert.equal(nodes.viewerFrame.src, undefined, 'Неизвестный id не должен загружать документ');
+    } else assert.equal(nodes.pdfReader['data-pdf'], undefined, 'Неизвестный id не должен загружать документ');
 }
 
 const notFoundScript = [...read('404.html').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)][0][1];
@@ -139,6 +153,15 @@ async function checkNotFound(pathname, base, offline = false, protocol = 'http:'
 
 async function main() {
     for (const id of [...Object.keys(catalog), null, 'missing-material', 'toString', '__proto__', 'constructor']) checkViewer(id);
+    for (const id of [...Object.keys(catalog), 'missing-material']) checkViewer(id, 'file:');
+    checkViewer(Object.keys(catalog)[0], 'http:', true);
+    require('node:child_process').execFileSync(process.execPath, ['--check', path.join(root, 'documents/pdf-reader.mjs')]);
+    const manifest = JSON.parse(read('vendor/pdfjs/manifest.json'));
+    assert.equal(manifest.version, '6.5.438');
+    for (const [file, hash] of Object.entries(manifest.files)) {
+        assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root, 'vendor/pdfjs', file))).digest('hex'), hash, 'Повреждён ресурс PDF.js: ' + file);
+    }
+    for (const file of ['pdf-reader.mjs', '../vendor/pdfjs/pdf.mjs', '../vendor/pdfjs/pdf.worker.mjs']) checkReference('documents/view.html', file);
     for (const [pathname, base] of [['/404.html', '/'], ['/missing/deep/page', '/'], ['/educator/missing/deep/page', '/educator/'], ['/educator/missing/', '/educator/']]) await checkNotFound(pathname, base);
     await checkNotFound('/Educator-website/missing/deep/page', '/Educator-website/', true);
     await checkNotFound('/missing/deep/page', '/', true);
@@ -163,7 +186,7 @@ async function main() {
     assert.equal(pkg.name, lock.packages[''].name);
     assert.deepEqual(errors, [], errors.join('\n'));
     console.log(`OK: ${pages.length} HTML-страницы, ${references} локальных ссылок, ${inlineScripts} встроенных JS-скрипта.`);
-    console.log(`OK: ${Object.keys(catalog).length} материалов, ${Object.keys(catalog).length + 5} сценариев PDF-просмотрщика, актуальные JS/CSS минификации.`);
+    console.log(`OK: ${Object.keys(catalog).length} материалов, ${Object.keys(catalog).length * 2 + 7} сценариев PDF-просмотрщика, целостность локального PDF.js, актуальные JS/CSS минификации.`);
     console.log('OK: 8 сценариев страницы 404 (HTTP и file://), включая отказ fetch в /Educator-website/, прямые PDF-ссылки без JS и размеры файлов каталога.');
     console.log('Результат не заменяет проверку в браузере, на телефоне и со скринридером.');
 }

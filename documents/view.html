@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../styles/style.min.css">
     <link rel="stylesheet" href="view.css">
+    <link rel="stylesheet" href="../vendor/pdfjs/text-layer.css">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&amp;family=Unbounded:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
@@ -50,7 +51,28 @@
                 <a class="btn btn--primary" id="viewerDownload" hidden>Скачать оригинал</a>
             </div>
             <p class="viewer__hint" id="viewerHint" hidden>Если документ ниже не отображается, откройте PDF отдельно или скачайте его.</p>
+            <section class="pdf-reader" id="pdfReader" aria-label="Просмотр PDF" hidden>
+                <div class="pdf-reader__controls" role="group" aria-label="Управление документом">
+                    <div class="pdf-reader__group">
+                        <button type="button" id="pdfPrev" aria-label="Предыдущая страница" disabled>←</button>
+                        <label for="pdfPage">Страница</label>
+                        <input id="pdfPage" type="number" min="1" value="1" inputmode="numeric" disabled>
+                        <span id="pdfCount"></span>
+                        <button type="button" id="pdfNext" aria-label="Следующая страница" disabled>→</button>
+                    </div>
+                    <div class="pdf-reader__group">
+                        <button type="button" id="pdfZoomOut" aria-label="Уменьшить масштаб" disabled>−</button>
+                        <button type="button" id="pdfFit" disabled>По ширине</button>
+                        <button type="button" id="pdfZoomIn" aria-label="Увеличить масштаб" disabled>+</button>
+                    </div>
+                </div>
+                <p class="pdf-reader__status" id="pdfStatus" role="status">Загрузка документа…</p>
+                <div class="pdf-reader__viewport" id="pdfViewport" tabindex="0" role="region" aria-label="Страница PDF; при увеличении доступна прокрутка">
+                    <div class="pdf-reader__page" id="pdfCanvasPage"></div>
+                </div>
+            </section>
             <iframe class="viewer__frame" id="viewerFrame" title="Просмотр документа" aria-describedby="viewerHint" hidden></iframe>
+            <p class="viewer__missing" id="pdfReaderError" role="status" hidden>Не удалось загрузить просмотр. Откройте PDF отдельно или скачайте его по ссылкам выше.</p>
             <p class="viewer__missing" id="viewerMissing" hidden>Этот материал не найден. Вернитесь к списку.</p>
                 <div class="viewer__fallback" id="viewerFallback">
                     <p>Документы доступны по прямым ссылкам в формате PDF. Выберите нужный материал.</p>

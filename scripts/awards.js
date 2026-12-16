@@ -6,9 +6,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const filters = Array.from(document.querySelectorAll('.awards__filter'));
     const cards = Array.from(grid.querySelectorAll('.awards__card'));
     const mobile = window.matchMedia('(max-width: 767px)');
+    const compact = window.matchMedia('(max-width: 1024px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const expandedFilters = new Set();
-    const limit = 4;
     let selected = 'all';
     let transition = null;
     const cardTransitions = new Set();
@@ -21,8 +21,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function render() {
+        const limit = mobile.matches ? 4 : 6;
         const matching = cards.filter((card) => selected === 'all' || card.dataset.type === selected);
-        const expandable = mobile.matches && matching.length > limit;
+        const expandable = compact.matches && matching.length > limit;
         const expanded = expandedFilters.has(selected);
         cards.forEach((card) => {
             const index = matching.indexOf(card);
@@ -31,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         toggle.hidden = !expandable;
         toggle.setAttribute('aria-expanded', String(expanded && expandable));
-        toggle.textContent = expanded ? 'Свернуть' : 'Показать все — ещё ' + (matching.length - limit);
+        toggle.textContent = expanded ? 'Свернуть' : 'Показать всё — ещё ' + (matching.length - limit);
         const visible = expandable && !expanded ? limit : matching.length;
         status.textContent = 'Показано ' + visible + ' из ' + matching.length;
     }
@@ -123,6 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
         render();
     }
     mobile.addEventListener('change', syncLayout);
+    compact.addEventListener('change', syncLayout);
     reducedMotion.addEventListener('change', syncLayout);
     render();
 });
